@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // DATA SOURCE: L2 Helminthology and Protozoology.pdf
+    // ==========================================
+    const quizTitle = "L2: Medical Helminthology & Protozoology"; 
+
+    const mcqQuestions = [
+        {
+           question: "Regarding the classification of Helminths, which of the following statements is TRUE?",
+           options: ["All Platyhelminths are Roundworms", "Trematodes are also known as Tapeworms", "Nematodes are also known as Roundworms", "Cestodes are also known as Flukes"],
+           correct: 2,
+           explanation: "بص يا دكتور، التقسيمة واضحة: الـ Nemathelminths هما الـ Roundworms (Nematoda). لكن الـ Platyhelminths هما الـ Flat worms اللي بيتقسموا لـ Trematoda (Flukes) و Cestoda (Tape worms). [Page: 3]"
+        },
+        {
+           question: "A microscopic examination of a Trematode adult worm reveals a leaf-like shape. Which of the following features is universally present in ALL Trematodes?",
+           options: ["They possess two suckers for attachment", "They have a segmented body", "They are all unisexual", "They have a complete digestive system with an anus"],
+           correct: 0,
+           explanation: "كل الـ Trematodes عندهم 2 suckers (Oral & Ventral) عشان الـ attachment. جسمهم بيكون leaf-like ومش segmented، ومعظمهم hermaphrodites ماعدا الـ Schistosoma. [Page: 5]"
+        },
+        {
+           question: "Which of the following parasites is an exception to the rule that 'All Trematodes are Hermaphrodites'?",
+           options: ["Fasciola", "Schistosoma", "Heterophyes", "Paragonimus"],
+           correct: 1,
+           explanation: "القاعدة بتقول إن كل الـ Trematodes بيكونوا Hermaphrodites (خناث)، الاستثناء الوحيد هو الـ Schistosoma بتكون Unisexual (ذكر وأنثى منفصلين). [Page: 9]"
+        },
+        {
+           question: "In the life cycle of Fasciola, which stage is responsible for infecting the final host?",
+           options: ["Miracidium", "Cercaria", "Metacercaria", "Redia"],
+           correct: 2,
+           explanation: "ركز في الـ Life cycle: الـ Infective stage في الـ Fasciola هي الـ Metacercaria اللي بتتاكل مع الخضار، لكن الـ Miracidium دي اللي بتدخل القوقعة. [Page: 14]"
+        },
+        {
+           question: "You are examining a Cestode under the microscope. Which of the following structures would you NOT expect to find?",
+           options: ["Scolex", "Digestive system", "Reproductive organs", "Excretory canals"],
+           correct: 1,
+           explanation: "الـ Cestodes (Tape worms) مبيكونش عندها Digestive system ولا body cavity أصلاً. بتاخد أكلها بالـ Absorption through body wall. [Page: 16]"
+        },
+        {
+           question: "Which part of the Cestode body is considered the 'region of growth'?",
+           options: ["Scolex", "Neck", "Immature proglottids", "Gravid proglottids"],
+           correct: 1,
+           explanation: "الـ Neck هي المنطقة المسؤولة عن النمو (Region of growth) اللي بيطلع منها الـ Segments الجديدة. [Page: 18]"
+        },
+        {
+           question: "Regarding Taenia saginata, how many ovaries does a mature segment typically contain?",
+           options: ["Single ovary", "Bi-lobed ovary", "Tri-lobed ovary", "Multiple scattered ovaries"],
+           correct: 1,
+           explanation: "في الـ Taenia saginata، الـ Mature segment بتحتوي على Bi-lobed ovary. الكلام ده مهم عشان التفرقة بين الأنواع. [Page: 22]"
+        },
+        {
+           question: "Which of the following nematodes has a cuticle inflated anteriorly to form 'Cervical Alae'?",
+           options: ["Ascaris", "Hookworms", "Enterobius", "Wuchereria"],
+           correct: 2,
+           explanation: "الـ Cervical Alae (الأجنحة اللي عند الرقبة) دي علامة مميزة جداً للـ Enterobius adult. [Page: 28]"
+        },
+        {
+           question: "A patient presents with lymphatic filariasis. Which of the following nematodes is the likely causative agent?",
+           options: ["Ascaris", "Hookworms", "Wuchereria bancrofti", "Enterobius"],
+           correct: 2,
+           explanation: "حسب الـ Habitat classification: الـ Wuchereria bancrofti بتعيش في الـ Lymphatics (Tissue nematode)، لكن الباقيين دول Intestinal. [Page: 34]"
+        },
+        {
+           question: "Which of the following protozoa moves by means of 'Pseudopodia'?",
+           options: ["Giardia", "Balantidium coli", "Entamoeba histolytica", "Plasmodium"],
+           correct: 2,
+           explanation: "الـ Entamoeba histolytica بتتحرك بالأقدام الكاذبة (Pseudopodia) لأنها تبع الـ Sarcodina. الـ Giardia بالـ Flagella، والـ Balantidium بالـ Cilia. [Page: 42]"
+        },
+        {
+           question: "In the structure of protozoa, which organelle is primarily responsible for osmoregulation (excretion)?",
+           options: ["Cytostome", "Food vacuole", "Contractile vacuole", "Micronucleus"],
+           correct: 2,
+           explanation: "الـ Contractile vacuole وظيفتها الأساسية هي الـ Excretion وضبط الـ Osmotic pressure جوه الخلية. [Page: 46]"
+        },
+        {
+           question: "Identify the parasite that possesses both a Macronucleus (kidney-shaped) and a Micronucleus.",
+           options: ["Entamoeba histolytica", "Giardia", "Balantidium coli", "Toxoplasma"],
+           correct: 2,
+           explanation: "الـ Balantidium coli هي الـ Ciliates الوحيدة المقررة عليك، وبتتميز بوجود نواتين: Macronucleus كبيرة وشكلها زي الكلية، و Micronucleus صغيرة. [Page: 46]"
+        },
+        {
+           question: "Which of the following is an example of 'Internal Budding' (Endodyogeny) in Protozoa reproduction?",
+           options: ["Plasmodium", "Toxoplasma", "Entamoeba", "Giardia"],
+           correct: 1,
+           explanation: "الـ Budding نوع من التكاثر اللاجنسي. الـ Toxoplasma بتعمل Internal budding، لكن الـ Plasmodium بتعمل Schizogony. [Page: 51]"
+        },
+        {
+           question: "In the life cycle of Plasmodium (Malaria), where does the sexual reproduction (Gametogony/Sporogony) occur?",
+           options: ["Human Liver", "Human RBCs", "Male Mosquito", "Female Mosquito"],
+           correct: 3,
+           explanation: "في الملاريا، الـ Sexual cycle بتحصل جوه الـ Mosquito (Invertebrate host)، عشان كدة هي الـ Definitive Host. الإنسان بيحصل فيه الـ Asexual cycle. [Page: 55]"
+        },
+        {
+           question: "Which nematode infection is acquired through 'skin penetration' by larvae?",
+           options: ["Ascaris", "Enterobius", "Hookworms", "Trichuris"],
+           correct: 2,
+           explanation: "طرق العدوى مهمة: الـ Hookworms بتدخل عن طريق اختراق الجلد (Skin penetration)، لكن الـ Ascaris والـ Enterobius عن طريق بلع البيض (Ingestion). [Page: 35]"
+        },
+        {
+           question: "The mouth of Ascaris adult worm is characterized by possessing:",
+           options: ["Teeth and plates", "Two suckers", "3 Lips", "A buccal capsule"],
+           correct: 2,
+           explanation: "فم الـ Ascaris مميز جداً بوجود 3 شفايف (3 Lips). أما الـ Teeth and plates دي بتبقى موجودة في الـ Hookworms. [Page: 30]"
+        },
+        {
+           question: "Which Cestode can complete its entire life cycle within a single host (Man acts as both Definitive and Intermediate Host)?",
+           options: ["Taenia saginata", "Taenia solium", "Hymenolepis nana", "Diphyllobothrium latum"],
+           correct: 2,
+           explanation: "الـ Hymenolepis nana هي الـ Cestode الوحيدة اللي مش محتاج 2 hosts، وممكن تكمل دورة حياتها كلها جوه الإنسان. [Page: 25]"
+        },
+        {
+           question: "What is the function of the 'Trophozoite' stage in intestinal protozoa like Giardia?",
+           options: ["It is the infective stage outside the body", "It resists harsh environmental conditions", "It is the feeding and reproducing stage", "It is always non-motile"],
+           correct: 2,
+           explanation: "الـ Trophozoite هو الطور النشط (Vegetative form) المسؤول عن التغذية والتكاثر والحركة، لكنه بيموت بسرعة برة الجسم. الـ Cyst هي اللي بتستحمل. [Page: 54]"
+        },
+        {
+           question: "The excretory system of Trematodes starts with specialized cells called:",
+           options: ["Flame cells", "Nephridia", "Malpighian tubules", "Goblet cells"],
+           correct: 0,
+           explanation: "جهاز الإخراج في الـ Trematodes بيبدأ بخلية اسمها Flame cell (الخلية اللهبية) اللي بتجمع الفضلات وتصبها في الـ Tubules. [Page: 11]"
+        },
+        {
+           question: "Which phylum does 'Giardia' belong to?",
+           options: ["Sarcodina", "Mastigophora", "Ciliophora", "Apicomplexa"],
+           correct: 1,
+           explanation: "الـ Giardia بتتحرك بالـ Flagella، يبقى تبع الـ Mastigophora (Flagellates). الـ Sarcodina دي زي الأميبا. [Page: 44]"
+        },
+        {
+           question: "In Nematodes, the body cavity contains fluid that fulfills the function of:",
+           options: ["Digestion", "Reproduction", "Blood (Transport)", "Nervous conduction"],
+           correct: 2,
+           explanation: "الـ Nematodes معندهمش Circulatory system (دم)، فالسائل اللي في الـ Body cavity بيقوم بوظيفة الدم (نقل الغذاء والأكسجين). [Page: 33]"
+        },
+        {
+           question: "The male reproductive system of Nematodes typically consists of:",
+           options: ["Two testes", "Multiple testes", "One set of genital organs (Single testis)", "Hermaphroditic organs"],
+           correct: 2,
+           explanation: "الـ Male nematodes عادة عندهم One set of genital organs (خصية واحدة)، عكس الإناث اللي ممكن يكون عندهم 1 أو 2 sets. [Page: 31]"
+        },
+        {
+           question: "Conjugation is a method of sexual reproduction found in:",
+           options: ["Plasmodium", "Giardia", "Balantidium coli", "Entamoeba"],
+           correct: 2,
+           explanation: "الـ Conjugation (الاقتران) بيحصل بس في الـ Ciliophora زي الـ Balantidium coli، وده بيتم عن طريق تبادل الأنوية الصغيرة. [Page: 53]"
+        },
+        {
+           question: "The infective stage of Plasmodium that is injected by the mosquito into humans is:",
+           options: ["Gametes", "Sporozoites", "Merozoites", "Trophozoites"],
+           correct: 1,
+           explanation: "الناموسة لما بتقرص الإنسان بتحقن الـ Sporozoites، وده هو الطور المعدي (Infective stage) للملاريا في الإنسان. [Page: 55]"
+        },
+        {
+           question: "Which of the following is NOT a general character of Nematodes?",
+           options: ["Cylindrical body", "Separate sexes (Unisexual)", "Posterior end of male is curved", "Body is segmented"],
+           correct: 3,
+           explanation: "الـ Nematodes جسمهم Cylindrical ومش مقسم (Non-segmented). التقسيم (Segmentation) ده من صفات الـ Cestodes. [Page: 27]"
+        },
+        {
+           question: "Apical Complex is the organ of locomotion for:",
+           options: ["Amoebae", "Flagellates", "Ciliates", "Sporozoa (Apicomplexa)"],
+           correct: 3,
+           explanation: "الـ Apical Complex ده تركيب مميز لمجموعة الـ Apicomplexa (زي التوكسوبلازما والملاريا) وبيساعدها في الحركة واختراق الخلايا. [Page: 41]"
+        },
+        {
+           question: "In Trematodes, the digestive system ends:",
+           options: ["With an anus", "Blindly (Caeca)", "Into the excretory bladder", "At the pharynx"],
+           correct: 1,
+           explanation: "الجهاز الهضمي في الـ Trematodes بيبدأ بالفم وينتهي بـ 2 Intestinal caeca مسدودين (Blindly)، يعني مفيش فتحة شرج (Anus). [Page: 8]"
+        },
+        {
+           question: "Multiple fission (Schizogony) is defined as:",
+           options: ["Division into two daughter cells", "Nuclear division followed by cytoplasmic division into many merozoites", "Sexual fusion of gametes", "Exchange of nuclear material"],
+           correct: 1,
+           explanation: "الـ Schizogony هو انقسام النواة كذا مرة وبعدين السيتوبلازم يتقسم، فبيديني خلايا كتير صغيرة اسمها Merozoites. [Page: 50]"
+        },
+        {
+           question: "The 'Copulatory Bursa' is a modification of the posterior cuticle found in:",
+           options: ["Female Ascaris", "Male Hookworms", "Female Enterobius", "Male Ascaris"],
+           correct: 1,
+           explanation: "الـ Copulatory Bursa دي توسع في الـ Cuticle موجود في الجزء الخلفي لذكر الـ Hookworms بيستخدمه في التزاوج. [Page: 28]"
+        },
+        {
+           question: "Which part of the Protozoan cytoplasm is responsible for nutrition and reproduction?",
+           options: ["Ectoplasm", "Endoplasm", "Cell membrane", "Cilia"],
+           correct: 1,
+           explanation: "الـ Endoplasm (الجزء الداخلي) هو اللي فيه العضيات المسؤولة عن التغذية والتكاثر. الـ Ectoplasm للحركة والحماية. [Page: 39]"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
